@@ -30,3 +30,11 @@ artifacts/policy-repeat/
 artifacts/cpu-extension/dense-sizes/val/
 artifacts/cpu-extension/dense-sizes/test/
 artifacts/dense-size-repeat/
+
+# Local manuscript and reproducible report outputs.
+/paper/
+/artifacts/audit/audit.json
+/artifacts/study/report/demo.png
+/artifacts/study/report/figures/training_curves.pdf
+/artifacts/study/report/results.md
+/artifacts/study/report/speaker_notes.md

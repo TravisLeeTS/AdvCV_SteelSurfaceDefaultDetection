@@ -180,66 +180,6 @@ def failure_gallery(data,study,rows,figs,selection):
     if explanations: table(figs/"size_change_objects.csv",explanations)
 
 
-def latex_tables(dest,rows,models,seeds):
-    out=dest/"latex"
-    out.mkdir(parents=True,exist_ok=True)
-    def save(name,columns,body):
-        content="\\begin{tabular}{l"+"r"*(len(columns)-1)+"}\n\\hline\n"
-        content+=" & ".join(columns)+" \\\\\n\\hline\n"
-        for line in body: content+=" & ".join(line)+" \\\\\n"
-        (out/name).write_text(content+"\\hline\n\\end{tabular}\n",encoding="utf-8")
-    lines=[]
-    for m in models:
-        for s in SIDES:
-            p=[rows[("test",m,k,"openvino","one",s)] for k in seeds]
-            lines.append([m,str(s),*(f"{np.mean([v[c+'_ap50'] for v in p])*100:.1f}" for c in PRIORITY),
-                          f"{np.mean([v['map5095'] for v in p])*100:.1f}",f"{np.mean([v['pipeline_p95_ms'] for v in p]):.2f}"])
-    save("resolution.tex",["Model","Side","Cr AP","RS AP","mAP","p95 (ms)"],lines)
-    with (dest/"head_comparison.csv").open() as f:pairs=list(csv.DictReader(f))
-    lines=[]
-    for m in models:
-        for rt in ("openvino","pytorch"):
-            p=[v for v in pairs if v["split"]=="test" and v["model_id"]==m and v["runtime"]==rt]
-            if p:
-                lines.append([m,"OV" if rt=="openvino" else "PT",*(f"{np.mean([float(v[col]) for v in p]):.2f}"
-                              for col in ("dense_p95_ms","one_p95_ms","saving_ms","saving_percent","dense_nms_p95_ms"))])
-    save("heads.tex",["Model","CPU","Dense","One","Saved","\\%","NMS"],lines)
-    if all(m in models for m in "ABCD"):
-        with (dest/"fusion_intervals.csv").open(newline="") as stream:
-            quality={(r["contrast"],r["seed"]):r for r in csv.DictReader(stream)
-                     if r["split"]=="test" and r["metric"]==Q}
-        with (dest/"fusion_contrasts.csv").open(newline="") as stream:
-            latency={r["contrast"]:float(r["estimate"]) for r in csv.DictReader(stream)
-                     if r["split"]=="test" and r["metric"]=="pipeline_p95_ms" and r["seed"]=="paired mean"}
-        lines=[]
-        for contrast in CONTRASTS:
-            m=quality[contrast,"paired mean"]
-            values=[f"{float(quality[contrast,str(seed)]['estimate']):+.2f}" for seed in seeds]
-            lines.append(["$"+contrast+"$",*values,f"{float(m['estimate']):+.2f}",
-                          f"[{float(m['low']):+.2f}, {float(m['high']):+.2f}]",f"{latency[contrast]:+.2f}"])
-        save("fusion.tex",["Contrast",*(f"Seed {k}" for k in seeds),"Mean","95\\% interval","$\\Delta p_{95}$ (ms)"],lines)
-        lines=[]
-        for model in models:
-            p=[rows[("test",model,k,"openvino","one",480)] for k in seeds]
-            lines.append([model,f"{p[0]['active_parameters']:,}",f"{p[0]['flops_at_480']/1e9:.3f}",
-                          f"{100*np.mean([r['map5095'] for r in p]):.2f}",
-                          f"{np.mean([r['pipeline_p95_ms'] for r in p]):.2f}"])
-        save("architecture_cost.tex",["Model","Parameters","GFLOPs","mAP (\\%)","p95 (ms)"],lines)
-    if "B" in models:
-        with (dest/"paired_intervals.csv").open() as f:
-            recall_intervals={r["metric"]:r for r in csv.DictReader(f)
-                              if r["split"]=="test" and r["comparison"]=="B minus A at 480" and r["seed"]=="paired mean"}
-        lines=[]
-        for cls in CLASSES:
-            diff=recall_intervals[cls+"_recall"]
-            a=[rows[("test","A",seed,"openvino","one",480)][cls+"_recall"] for seed in seeds]
-            b=[rows[("test","B",seed,"openvino","one",480)][cls+"_recall"] for seed in seeds]
-            lines.append([cls.replace("_"," "),f"{100*np.mean(a):.1f}",f"{100*np.mean(b):.1f}",
-                          f"{float(diff['delta_pp']):+.1f}",
-                          f"[{float(diff['low_pp']):+.1f}, {float(diff['high_pp']):+.1f}]"])
-        save("pconv_recall.tex",["Defect","A (\\%)","B (\\%)","Change","95\\% interval"],lines)
-
-
 def research_figures(data,out,rows,dest):
     data,out,dest=Path(data),Path(out),Path(dest)
     study=out/"study"
@@ -252,4 +192,3 @@ def research_figures(data,out,rows,dest):
     for s in ("val","test"): size_plots(rows,figs,s,models,seeds)
     if (dest/"fusion_intervals.csv").exists(): fusion_plot(dest,figs)
     failure_gallery(data,study,rows,figs,freeze["selection"])
-    latex_tables(dest,rows,models,seeds)

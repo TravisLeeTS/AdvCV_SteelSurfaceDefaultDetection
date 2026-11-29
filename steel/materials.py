@@ -1,22 +1,9 @@
 import csv
-import shutil
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import numpy as np
 
 from .common import CLASSES, read
-
-
-def latex_audit(data, dest):
-    from .data import load_rows
-    lines=[r"\begin{tabular}{lrrr}",r"\hline",r"Split & Images & Groups & Boxes \\",r"\hline"]
-    for s in ("train","val","test"):
-        rows=load_rows(data,s)
-        lines.append(f"{s.capitalize()} & {len(rows)} & {len(set(r['group'] for r in rows))} & {sum(len(r['boxes']) for r in rows)} "+r"\\")
-    lines.extend([r"\hline",r"\end{tabular}"])
-    dest.mkdir(parents=True,exist_ok=True)
-    (dest/"audit.tex").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
 def selection_tables(sel):
@@ -37,20 +24,6 @@ def selection_tables(sel):
                             f"{r['p95']:.2f} [{r['low']:.2f}, {r['high']:.2f}] | {checks} |")
         sections.append("")
     return sections
-
-
-def bundle_overleaf(paper, destination):
-    members=[paper/name for name in ("main.tex","references.bib","IEEEtran.cls","IEEEtran.bst","README.md","source-notes.md")]
-    members.extend(sorted((paper/"reference").glob("*.tex")))
-    members.extend(sorted(path for path in (paper/"generated").iterdir() if path.suffix in (".tex",".pdf",".png",".jpg")))
-    with ZipFile(destination,"w") as archive:
-        for path in members:
-            entry=ZipInfo(path.relative_to(paper).as_posix())
-            entry.compress_type=ZIP_DEFLATED
-            archive.writestr(entry,path.read_bytes())
-    with ZipFile(destination) as archive:
-        if archive.testzip() is not None:
-            raise ValueError("Overleaf source archive failed its integrity check")
 
 
 def fusion_readout(dest):
@@ -87,15 +60,8 @@ def fusion_readout(dest):
 
 
 def package(data,out,dest):
-    data,out,dest=Path(data),Path(out),Path(dest)
-    paper=Path(__file__).resolve().parent.parent/"paper"
-    generated=paper/"generated"
-    latex_audit(data,generated)
-    shutil.copyfile(out/"audit/training_geometry.jpg",generated/"training_geometry.jpg")
-    for folder in ("figures","latex"):
-        for p in (dest/folder).iterdir():
-            if p.suffix in (".png",".pdf",".tex"):
-                shutil.copyfile(p,generated/p.name)
+    """Write the measurement summary and demo notes for the generated results."""
+    out,dest=Path(out),Path(dest)
     freeze=read(out/"study/freeze.json")
     sel=freeze["selection"]
     cases=read(dest/"figures/demo_cases.json")
@@ -243,7 +209,7 @@ def package(data,out,dest):
             "Section V-F identifies newer detector comparisons that leave the active NMS path unspecified. "
             "The head table records signed whole-path savings and the separate cost of suppression on matched candidates. "
             "The intervals condition on the one grouped split. Variation across acquisition partitions and production-line coverage "
-            "remain questions in the survey's Table VII. See the [source notes](../../../paper/source-notes.md) for page references."]
+            "remain questions in the survey's Table VII."]
     facts+=["","## Training runs","",
             "The best epoch uses native one-to-one validation mAP50–95 at 480. Times sum the recorded training and validation "
             "epochs. Peak memory is CUDA memory allocated by PyTorch.","",
@@ -276,10 +242,8 @@ def package(data,out,dest):
             "The run IDs are "+", ".join(f"`{k}`" for k in freeze["checkpoints"])+". Each run used 200 epochs with batch 16 on the RTX 4080 Laptop GPU. "
             "The actual i9-13900HX system has 63.75 GiB of usable RAM. CPU measurements used four physical P-cores in Legion Balance Mode on AC.","",
             "The [runbook](../../../README.md) contains the exact PowerShell commands. "
-            "The [training log for C and D](../../logs/fusion-training.log), [expanded benchmark log](../../logs/expanded-study.log), "
-            "[hardware inventory](../../audit/environment.json) and [source manifest](../../audit/project-source.json) identify the experiment. "
+            "The [hardware inventory](../../audit/environment.json) records the experiment environment. "
             "The [export inventory](../export-inventory.json) records one directory per checkpoint, precision, head and size. "
             "Validation and test reuse those directories. The 480 one-to-one bundle serves both comparisons. "
             "Every dense cell applies per-class NMS to original decoded coordinates."]
     (dest/"results.md").write_text("\n".join(facts)+"\n",encoding="utf-8")
-    bundle_overleaf(paper,dest/"overleaf-materials.zip")

@@ -72,7 +72,7 @@ Run these commands after unpacking the repository. The verifier rebuilds the val
 
 The timing subset includes all four stock one-to-one sizes and three threshold policies at 480 for stock one-to-one, stock dense and the validation-selected PConv dense path. Every reported time includes live score filtering and any class-wise NMS. To repeat that rotation, restore the images with `review.py images` and run `python -m cpu_study.policy_timing collect --output artifacts/policy-repeat` on AC power.
 
-[Validation policy and cutoffs](../artifacts/cpu-extension/policies/freeze.json) · [Eligibility at four tolerances](../artifacts/cpu-extension/policies/recall-tolerance.csv) · [Box and image counts](../artifacts/cpu-extension/policies/operating-results.csv) · [Re-timed thresholds](../artifacts/cpu-extension/policy-timing/timing.csv) · [Architecture diagram](../paper/generated/architecture.pdf)
+[Validation policy and cutoffs](../artifacts/cpu-extension/policies/freeze.json) · [Eligibility at four tolerances](../artifacts/cpu-extension/policies/recall-tolerance.csv) · [Box and image counts](../artifacts/cpu-extension/policies/operating-results.csv) · [Re-timed thresholds](../artifacts/cpu-extension/policy-timing/timing.csv) · [Architecture diagram](../docs/figures/pconv-fusion.png)
 
 ### Interpret the demo and compare the two input sizes
 

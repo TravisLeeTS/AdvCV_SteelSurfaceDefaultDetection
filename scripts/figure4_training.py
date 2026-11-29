@@ -1,9 +1,11 @@
-"""Build the submission's A/E training-loss panel and retain the published validation panel."""
+"""Plot reported training losses for A and E and validation mAP for all 15 runs."""
 
 import argparse
 import csv
 from io import BytesIO
 from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 
 import matplotlib
 import numpy as np
@@ -15,8 +17,12 @@ from matplotlib.lines import Line2D
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ORIGINAL = ROOT / "artifacts/study/report/figures/training_curves.pdf"
-OUTPUT = ROOT / "paper/generated/training-a-e-and-validation.pdf"
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from steel.figures import curves
+
+OUTPUT = ROOT / "docs/figures/training-a-e-and-validation.pdf"
 SEED_STYLES = ("-", "--", ":")
 
 
@@ -68,7 +74,14 @@ def training_panel(width, height):
 
 
 def main(output):
-    with pymupdf.open(ORIGINAL) as original, pymupdf.open() as result:
+    # Rebuild the validation panel from the archived epoch logs at the original plot settings.
+    with TemporaryDirectory() as temp_dir:
+        temp = Path(temp_dir)
+        with plt.rc_context({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42}):
+            curves(ROOT / "artifacts", temp, "ABCDE", (0, 1, 2))
+        reference = (temp / "training_curves.pdf").read_bytes()
+
+    with pymupdf.open(stream=reference, filetype="pdf") as original, pymupdf.open() as result:
         bounds = original[0].rect
         left = pymupdf.Rect(0, 0, bounds.width / 2, bounds.height)
         right = pymupdf.Rect(left.x1, 0, bounds.width, bounds.height)
@@ -80,6 +93,7 @@ def main(output):
         with pymupdf.open(stream=panel, filetype="pdf") as rendered:
             page.show_pdf_page(left, rendered, 0)
         result.set_metadata({"title": "Training loss for A and E and validation mAP for A–E"})
+        output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(result.tobytes(garbage=4, deflate=True, no_new_id=True))
 
 
