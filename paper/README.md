@@ -2,6 +2,8 @@
 
 The [10-page submission PDF](MLR512-IEEE-manuscript-10pp.pdf) contains the complete study. The [matching Overleaf source ZIP](MLR512-IEEE-manuscript-10pp-overleaf.zip) builds with pdfLaTeX and BibTeX using `main.tex` as the main document.
 
+To rebuild [Figure 4](generated/training-a-e-and-validation.pdf), run `python scripts/figure4_training.py` from the repository root. The left panel uses the [A and E epoch logs](../artifacts/runs). The right panel comes from the [original 15-run training and validation figure](../artifacts/study/report/figures/training_curves.pdf).
+
 ## Experimental exhibits
 
 The study report renderer uses this template for the measured exhibits. The compiled faculty copy is [the eight-page evidence PDF](../artifacts/study/report/MLR512-experimental-materials.pdf). The checkpoint and table validation commands are in the [repository README](../README.md).
