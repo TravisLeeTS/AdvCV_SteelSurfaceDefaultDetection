@@ -2,6 +2,8 @@
 
 **Lee Ting Sen and Khalifa Alshamsi** · MLR 512, Advanced Computer Vision · American University of Sharjah
 
+**Paper submission** · [Read the 10-page paper (PDF)](paper/MLR512-IEEE-manuscript-10pp.pdf) · [Download the Overleaf source (ZIP)](paper/MLR512-IEEE-manuscript-10pp-overleaf.zip)
+
 How many steel defects can a detector find on a CPU when every model gets the same allowance for false alarms? We compared four YOLO families on six hot-rolled steel defects and tested how input size, detection head, partial convolution (PConv) and learned feature fusion change the answer.
 
 With the same PConv YOLO26n weights and dense head, increasing the input from **320 to 480 pixels** raised average recall across defect classes from **37.93% to 47.56%** on the test set. The 95th-percentile processing time roughly doubled, from **7.45 to 15.24 ms per image** on four CPU cores.
@@ -29,7 +31,7 @@ The original four-size sweep shows why input size needs testing for each model. 
 
 ### Which stock YOLO is the best CPU baseline?
 
-At 480 pixels, **YOLO26n** had the lowest validation p95 and passed the prespecified mAP and per-class recall limits. **YOLOv8n** had the highest held-out mAP and macro recall among the four stock paths. Model links open the seed-0 checkpoints and training records.
+At 480 pixels, **YOLO26n** served as the mAP and per-class recall reference and had the lowest validation p95. **YOLOv8n** had the highest held-out mAP and macro recall among the four stock paths. Model links open the seed-0 checkpoints and training records.
 
 | Stock model | Default head | Validation p95 | Test p95 | Test mAP50–95 | Test macro recall |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -63,7 +65,11 @@ We crossed two changes in YOLO26n. PConv applies a spatial convolution to one qu
 
 These are the original shared-cutoff timings. PConv alone saved 0.23 ms on average. Combining PConv and fusion produced the highest point estimate for mAP, but the estimated interaction of **+1.03 percentage points** had a 95% interval from **−0.55 to +2.68**. [Architecture measurements](paper/generated/architecture_cost.tex) · [Paired ablation intervals](artifacts/study/report/fusion_intervals.csv) · [Architecture code](steel/models.py)
 
-The follow-up compared 12 model/head choices and selected **PConv dense at 480** for a supervised comparison. Holding the dense head fixed shows a cost on rolled-in scale. Stock recovered **35.19%** of those objects and PConv recovered **29.89%**. The latency ordering of PConv dense and stock one-to-one also reversed on a repeat run. [Per-class counts](artifacts/cpu-extension/feedback/classes.csv) · [Repeat timings](artifacts/cpu-extension/feedback/timing-summary.csv) · [Selection sensitivity](artifacts/cpu-extension/policies/recall-tolerance.csv)
+In a validation-only check, we held all six trained C/D checkpoints fixed. Compared with fixing the gates at their training-set means, adapting them per image changed validation mAP by **−0.02 pp** on C and **+0.002 pp** on D. Resetting both gates to unit weights reduced mAP by **4.29 pp** and **6.32 pp**, respectively. The paired intervals and the result for every seed are in the [gate ablation record](artifacts/audit/fusion-gate-ablation.json).
+
+The follow-up compared 12 model/head choices and selected **PConv dense at 480** for a supervised comparison. Its eligibility used seed 0 and the three-seed mean. At seed 1, validation recall fell **6.62 pp for crazing** and **7.26 pp for rolled-in scale** relative to stock one-to-one. [Validation comparisons by seed](artifacts/cpu-extension/feedback/validation-tolerance.csv)
+
+Holding the dense head fixed shows a cost on rolled-in scale. Stock recovered **35.19%** of those objects and PConv recovered **29.89%**. The latency ordering of PConv dense and stock one-to-one also reversed on a repeat run. [Per-class counts](artifacts/cpu-extension/feedback/classes.csv) · [Repeat timings](artifacts/cpu-extension/feedback/timing-summary.csv) · [Selection sensitivity](artifacts/cpu-extension/policies/recall-tolerance.csv)
 
 ## Experimental setup
 
@@ -71,7 +77,9 @@ The follow-up compared 12 model/head choices and selected **PConv dense at 480**
 - **Training and export.** Seven configurations used three paired seeds, 200 epochs and a 480-pixel training canvas. Each OpenVINO FP32 graph has a fixed head and input size. The export directory identifies its checkpoint hash, precision, head and size. The 480 one-to-one graph is reused in both the head and resolution comparisons. [Study protocol](protocol.json) · [Export inventory](artifacts/study/export-inventory.json)
 - **Timing.** An Intel Core i9-13900HX ran batch-one inference on four physical performance cores. Each session had 200 warm-ups and 1,000 timed calls. Each seed contributes the median of three session p95 values. [Environment](artifacts/audit/environment.json) · [CPU benchmark protocol](cpu_study/protocol.json)
 
-**What the evidence supports.** The later comparisons reused a previously inspected test split. The frozen PConv dense candidate B0 found **16 of 137 crazing objects** and **38 of 126 rolled-in-scale objects**. Every test image contains a defect, so clean-strip false rejection and sustained camera-to-controller performance remain unmeasured. The proposed next experiment compares B0 with stock A0 under supervision on independent coils. [Frozen comparison protocol](cpu_study/confirmation.json)
+**What the evidence supports.** The later comparisons reused a previously inspected test split. The frozen PConv dense candidate B0 found **16 of 137 crazing objects** and **38 of 126 rolled-in-scale objects**. At the archived score floor of 0.001, B0 matched **117 of 137 crazing objects**. Total false boxes across the six classes rose from **60 to 5,281** on the same 360 test images. [Counts for all three seeds](artifacts/audit/dense-crazing-cutoffs.csv)
+
+Every test image contains a defect, so clean-strip false rejection and sustained camera-to-controller performance remain unmeasured. The proposed next experiment compares B0 with stock A0 under supervision on independent coils. [Frozen comparison protocol](cpu_study/confirmation.json)
 
 ## Run this example
 
@@ -97,6 +105,8 @@ Expected output is **0 of 2 objects matched at 320** and **1 of 2 at 480**. Each
 | Replay stock YOLO26n on `inclusion_11` | `& $py review.py replay` |
 | Check published tables, graphs, operating points and timings | `& $py review.py verify` |
 | Install all 1,800 images to browse the full test set | `& $py review.py images` |
+| Recompute the dense-PConv score-floor counts from the unpacked predictions | `& $py scripts/dense_crazing_cutoffs.py` |
+| Recompute the validation fusion interventions after installing all images | `& $py scripts/fusion_gate_ablation.py` |
 | Open the interactive viewer after installing the images | `& $py -m steel demo --split test --seeds 0 --image-id inclusion_11 --side 480 --head one` |
 | Train a new stock YOLO26n run with the full images and a CUDA GPU | `& $py -m steel train --data data --artifacts .review/new-study --models A --seeds 0 --epochs 200 --device cuda` |
 

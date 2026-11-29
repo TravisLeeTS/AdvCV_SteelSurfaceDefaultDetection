@@ -1,0 +1,188 @@
+{
+  "evaluation": "Post-hoc validation only. Frozen one-to-one FP32 OpenVINO graphs at 480 pixels; mAP50-95.",
+  "comparisons": "Learned minus training-mean gates (primary); learned minus two unit gates (diagnostic).",
+  "sampling": {
+    "draws": 1000,
+    "seed": 5122026,
+    "groups": 332,
+    "interval": "Paired percentile 95%, conditional on fitted checkpoints and gate constants."
+  },
+  "split_images": {
+    "train": 1080,
+    "val": 360
+  },
+  "manifest_sha256": {
+    "train": "52f2de893351650355682666682850cbae8e1e4f7f88c4f0d4c22229eba28f93",
+    "val": "98d75c8b9a5aed0d1d63a1edc8a2073f33c9b999e6272067eac52ae3ddc6ff11"
+  },
+  "runs": {
+    "C0": {
+      "checkpoint_sha256": "deb0c891c005b2fa2a560c2a9a6e9ab587fa3239af156dc3f155af5aa760a3b1",
+      "graph_bundle_sha256": "5873e1315e3c9d1632a2d4a74bd11895b591a802ae203e0d72a7010e5415c447",
+      "train_means_p4_p3": [
+        [
+          0.8169010281562805,
+          1.1830990314483643
+        ],
+        [
+          0.7338242530822754,
+          1.2661757469177246
+        ]
+      ],
+      "map5095": {
+        "learned": 0.3925505880693778,
+        "train_mean": 0.3921378123097128,
+        "unit": 0.35865826091805986
+      }
+    },
+    "C1": {
+      "checkpoint_sha256": "fa4c3faa90a1f333d9c42083f49c376b8836e8d926928e0da9a298200e53075d",
+      "graph_bundle_sha256": "6806ae311f8af7247537f12412769ad39f45dcef999dd0e3c46ec244c1089b01",
+      "train_means_p4_p3": [
+        [
+          0.734285295009613,
+          1.2657146453857422
+        ],
+        [
+          0.6728132367134094,
+          1.3271867036819458
+        ]
+      ],
+      "map5095": {
+        "learned": 0.4044392888691644,
+        "train_mean": 0.40272757847502727,
+        "unit": 0.36743847694502146
+      }
+    },
+    "C2": {
+      "checkpoint_sha256": "9ed00305bdc090c5f19b4917224685be784b0530d12fc0641a94a5270839b400",
+      "graph_bundle_sha256": "d9a0c93fdc8b73483f8ab6bbec271aa7ad914334ac2679f3f4174ceaf760d732",
+      "train_means_p4_p3": [
+        [
+          0.8296580910682678,
+          1.170341968536377
+        ],
+        [
+          0.748369038105011,
+          1.2516310214996338
+        ]
+      ],
+      "map5095": {
+        "learned": 0.3985334810021957,
+        "train_mean": 0.4012419245610749,
+        "unit": 0.3408317234681545
+      }
+    },
+    "D0": {
+      "checkpoint_sha256": "893fee712f1e674eeef6a827e28360bbf6a80bc8bfeae768bbe38c94c2ea7390",
+      "graph_bundle_sha256": "665a4fa1461e71c07d126c388410ad91d34dcc99888e030cba23ddd7fef533f6",
+      "train_means_p4_p3": [
+        [
+          0.828304648399353,
+          1.171695351600647
+        ],
+        [
+          0.6579549908638,
+          1.3420450687408447
+        ]
+      ],
+      "map5095": {
+        "learned": 0.40476020893334747,
+        "train_mean": 0.4079649503259523,
+        "unit": 0.3396681363515837
+      }
+    },
+    "D1": {
+      "checkpoint_sha256": "c263068eaa727dbe30ebb7cf26748ad189a116b491191fd0fa4f1d64a535dfa2",
+      "graph_bundle_sha256": "37f7486cb788470bf9ae7e4c78961295e915c3eeee263f124134ee1b74a7841e",
+      "train_means_p4_p3": [
+        [
+          0.7500367164611816,
+          1.2499632835388184
+        ],
+        [
+          0.6438908576965332,
+          1.3561091423034668
+        ]
+      ],
+      "map5095": {
+        "learned": 0.3997619405934704,
+        "train_mean": 0.39784840367162183,
+        "unit": 0.34016871707139124
+      }
+    },
+    "D2": {
+      "checkpoint_sha256": "a8f47fbd772f7807330f4245e77bd7c940bbe7fa6b954c5d7ebad8c1e456a03f",
+      "graph_bundle_sha256": "a53d456ba70ab938c8500e069180549f94893574ced9d12fb45a83a300700c8c",
+      "train_means_p4_p3": [
+        [
+          0.772146999835968,
+          1.2278529405593872
+        ],
+        [
+          0.6876225471496582,
+          1.3123774528503418
+        ]
+      ],
+      "map5095": {
+        "learned": 0.39534133653108405,
+        "train_mean": 0.3939872874404857,
+        "unit": 0.33043527832424496
+      }
+    }
+  },
+  "validation_differences_pp": {
+    "C": {
+      "train_mean": {
+        "per_seed": [
+          0.041277575966502944,
+          0.17117103941371448,
+          -0.270844355887917
+        ],
+        "mean": -0.01946524683589986,
+        "interval": [
+          -0.3289781692607307,
+          0.3069963479117425
+        ]
+      },
+      "unit": {
+        "per_seed": [
+          3.389232715131796,
+          3.700081192414295,
+          5.770175753404122
+        ],
+        "mean": 4.286496553650071,
+        "interval": [
+          3.5576022878112186,
+          5.172088790645643
+        ]
+      }
+    },
+    "D": {
+      "train_mean": {
+        "per_seed": [
+          -0.32047413926048485,
+          0.1913536921848591,
+          0.13540490905983305
+        ],
+        "mean": 0.00209482066140243,
+        "interval": [
+          -0.39702272345926354,
+          0.42798819675804617
+        ]
+      },
+      "unit": {
+        "per_seed": [
+          6.5092072581763745,
+          5.959322352207918,
+          6.490605820683909
+        ],
+        "mean": 6.319711810356067,
+        "interval": [
+          5.28742769821088,
+          7.48496627908721
+        ]
+      }
+    }
+  }
+}
