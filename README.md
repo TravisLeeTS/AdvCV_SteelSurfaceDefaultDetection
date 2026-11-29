@@ -1,6 +1,6 @@
 # CPU Speed and Defect Recall in YOLO Steel Surface Inspection
 
-**Lee Ting Sen and Khalifa Alshamsi** · MLR 512, Advanced Computer Vision · American University of Sharjah
+**Project contributors** · [Lee Ting Sen](https://github.com/TravisLeeTS) and [Khalifa Alshamsi](https://github.com/Khalifa-AI) · MLR 512, Advanced Computer Vision · American University of Sharjah
 
 **Paper submission** · [Read the 10-page paper (PDF)](paper/MLR512-IEEE-manuscript-10pp.pdf) · [Download the Overleaf source (ZIP)](paper/MLR512-IEEE-manuscript-10pp-overleaf.zip)
 
@@ -69,7 +69,7 @@ In a validation-only check, we held all six trained C/D checkpoints fixed. Compa
 
 The follow-up compared 12 model/head choices and selected **PConv dense at 480** for a supervised comparison. Its eligibility used seed 0 and the three-seed mean. At seed 1, validation recall fell **6.62 pp for crazing** and **7.26 pp for rolled-in scale** relative to stock one-to-one. [Validation comparisons by seed](artifacts/cpu-extension/feedback/validation-tolerance.csv)
 
-Holding the dense head fixed shows a cost on rolled-in scale. Stock recovered **35.19%** of those objects and PConv recovered **29.89%**. The latency ordering of PConv dense and stock one-to-one also reversed on a repeat run. [Per-class counts](artifacts/cpu-extension/feedback/classes.csv) · [Repeat timings](artifacts/cpu-extension/feedback/timing-summary.csv) · [Selection sensitivity](artifacts/cpu-extension/policies/recall-tolerance.csv)
+Holding the dense head fixed shows a cost on rolled-in scale. Stock recovered **35.19%** of those objects and PConv recovered **29.89%**. Dense PConv gained 5.94 pp in test macro recall over stock one-to-one at 480, while their speed ranking reversed across two test runs. [Per-class counts](artifacts/cpu-extension/feedback/classes.csv) · [Repeat timings](artifacts/cpu-extension/feedback/timing-summary.csv) · [Selection sensitivity](artifacts/cpu-extension/policies/recall-tolerance.csv)
 
 ## Experimental setup
 
